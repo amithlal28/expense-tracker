@@ -1,0 +1,40 @@
+# Built files
+/build/
+/app/build/
+*.iml
+
+# Local configuration
+local.properties
+
+# Signing
+release-keystore.jks
+*.jks
+*.keystore
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iws
+.DS_Store
+/captures
+.externalNativeBuild
+.cxx
+
+# Kotlin
+.kotlin/
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.swp
+*~
+
+# Sensitive Data
+*.xlsx
+*.csv
+google-services.json
