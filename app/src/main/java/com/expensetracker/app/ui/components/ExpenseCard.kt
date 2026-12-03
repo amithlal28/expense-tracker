@@ -44,7 +44,6 @@ import com.expensetracker.app.data.model.Expense
 import com.expensetracker.app.data.model.ExpenseCategory
 import com.expensetracker.app.ui.components.glass.GlassDims
 import com.expensetracker.app.ui.components.glass.glass
-import com.expensetracker.app.ui.components.glass.softShadow
 import com.expensetracker.app.ui.dashboard.DashboardViewModel
 import com.expensetracker.app.ui.theme.AppType
 import com.expensetracker.app.ui.theme.LocalGlass
@@ -139,10 +138,6 @@ fun ExpenseCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .then(
-                    if (searchStyle) Modifier
-                    else Modifier.softShadow(shape, categoryColor, if (g.isDark) 0.22f else 0.14f, 16.dp)
-                )
                 .glass(g, shape)
                 .padding(
                     start = 16.dp,

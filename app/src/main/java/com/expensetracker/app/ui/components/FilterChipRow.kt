@@ -353,7 +353,6 @@ private fun GlassMenuPopup(
                 .padding(8.dp) // room for the shadow
                 .width(width)
                 .heightIn(max = 420.dp)
-                .shadow(12.dp, shape, ambientColor = g.shadow, spotColor = g.shadow)
                 .clip(shape)
                 .background(g.dialog)
                 .border(1.dp, g.borderBrush, shape)

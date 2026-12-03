@@ -90,17 +90,8 @@ fun Modifier.glass(
     level: GlassLevel = GlassLevel.Regular,
     elevated: Boolean = false,
 ): Modifier {
-    var m = this
-    if (level == GlassLevel.Regular) {
-        // Platform elevation shadows assume an opaque caster and leave a light "hole" under
-        // translucent glass, so draw our own, clipped to *outside* the shape.
-        val strength = when {
-            elevated -> if (g.isDark) 0.42f else 0.14f
-            else -> if (g.isDark) 0.26f else 0.07f
-        }
-        m = m.softShadow(shape, g.shadow, strength, if (elevated) 22.dp else 14.dp)
-    }
-    m = m.clip(shape)
+    // Flat by design: no drop shadows anywhere (the border + top highlight define the edge).
+    val m = this.clip(shape)
     return when (level) {
         GlassLevel.Regular -> m
             .background(g.glassBrush)
@@ -194,7 +185,6 @@ private fun PrimarySurface(
     )
     Box(
         modifier = modifier
-            .then(if (shadow) Modifier.softShadow(shape, g.shadow, if (g.isDark) 0.45f else 0.18f, 12.dp) else Modifier)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value

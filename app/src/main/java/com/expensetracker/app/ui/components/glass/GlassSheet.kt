@@ -1,6 +1,5 @@
 package com.expensetracker.app.ui.components.glass
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -44,6 +43,7 @@ fun GlassBottomSheet(
         containerColor = g.sheet,
         scrimColor = g.scrim,
         shape = RoundedCornerShape(topStart = GlassDims.SheetRadius, topEnd = GlassDims.SheetRadius),
+        tonalElevation = 0.dp,
         dragHandle = { GlassSheetHandle() },
         sheetMaxWidth = GlassDims.MaxContentWidth,
         modifier = modifier,
@@ -51,7 +51,6 @@ fun GlassBottomSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(g.sheetBrush)
                 .navigationBarsPadding()
                 .padding(bottom = GlassDims.Gutter)
         ) {
