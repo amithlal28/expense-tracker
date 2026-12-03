@@ -327,6 +327,14 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
+    /** Light / Dark / System (Settings → Appearance). Delegates to the existing preference store. */
+    fun setThemePreference(pref: com.expensetracker.app.data.repository.ThemePreference) {
+        viewModelScope.launch {
+            userPreferencesRepository.setThemePreference(pref)
+            _uiState.update { it.copy(themePreference = pref) }
+        }
+    }
+
     fun loadFilteredExpenses(filter: ExpenseFilter) {
         viewModelScope.launch {
             userPreferencesRepository.setSelectedFilter(filter)

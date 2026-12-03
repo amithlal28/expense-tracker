@@ -1,22 +1,24 @@
 package com.expensetracker.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -26,216 +28,189 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.expensetracker.app.data.model.Expense
 import com.expensetracker.app.data.model.ExpenseCategory
+import com.expensetracker.app.ui.components.glass.GlassDims
+import com.expensetracker.app.ui.components.glass.glass
+import com.expensetracker.app.ui.components.glass.softShadow
 import com.expensetracker.app.ui.dashboard.DashboardViewModel
-import com.expensetracker.app.ui.theme.AccentError
-import com.expensetracker.app.ui.theme.AccentPrimary
-import com.expensetracker.app.ui.theme.DarkSurfaceVariant
-import com.expensetracker.app.ui.theme.TextPrimary
-import com.expensetracker.app.ui.theme.TextSecondary
-import androidx.compose.foundation.border
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.hazeChild
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import com.expensetracker.app.ui.theme.AppType
+import com.expensetracker.app.ui.theme.LocalGlass
+import com.expensetracker.app.ui.theme.parseCategoryColor
 
+/**
+ * One expense as a glass pill row (design "Expense Rows List"): 40dp round category tile,
+ * name, "Category · date", optional note, amount. Swipe right to edit (primary panel), swipe
+ * left to delete (danger panel, asks to confirm). The panel fades in with the drag, read in
+ * graphicsLayer (no recomposition).
+ *
+ * [highlightQuery]: when non-null the row uses the search-result style (radius-16 row, 12dp-
+ * radius tile) and marks every occurrence of the query in the name and note.
+ */
 @Composable
 fun ExpenseCard(
     expense: Expense,
-    index: Int,
     categories: List<ExpenseCategory>,
     onDelete: (String) -> Unit,
     onEdit: (Expense) -> Unit,
     modifier: Modifier = Modifier,
-    isDarkTheme: Boolean = false,
     currencySymbol: String = "₹",
-    hazeState: HazeState? = null
+    showDate: Boolean = true,
+    highlightQuery: String? = null,
 ) {
-    val category = categories.find { it.id == expense.categoryId } ?: ExpenseCategory(displayName = "Unknown")
-    val categoryColor = remember(category.colorHex) {
-        try {
-            Color(android.graphics.Color.parseColor(category.colorHex))
-        } catch (e: Exception) {
-            AccentPrimary
-        }
+    val g = LocalGlass.current
+    val category = remember(expense.categoryId, categories) {
+        categories.find { it.id == expense.categoryId } ?: ExpenseCategory(displayName = "Unknown", emoji = "💰")
     }
+    val categoryColor = remember(category.colorHex) { parseCategoryColor(category.colorHex) }
+    val searchStyle = highlightQuery != null
 
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                onDelete(expense.id)
-            } else if (value == SwipeToDismissBoxValue.StartToEnd) {
-                onEdit(expense)
+            when (value) {
+                SwipeToDismissBoxValue.EndToStart -> onDelete(expense.id)
+                SwipeToDismissBoxValue.StartToEnd -> onEdit(expense)
+                else -> Unit
             }
-            false // Always return false to snap back. If confirmed, the item is removed from the list so the card goes away anyway.
+            false // always snap back; a confirmed delete removes the row from the list
         }
     )
-
-    val glassColor = if (isDarkTheme) Color.White.copy(alpha = 0.03f) else Color.White.copy(alpha = 0.7f)
-    val borderColor = if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
-    val textColor1 = if (isDarkTheme) TextPrimary else MaterialTheme.colorScheme.onSurface
-    val textColor2 = if (isDarkTheme) TextSecondary else MaterialTheme.colorScheme.onSurfaceVariant
+    val shape = if (searchStyle) RoundedCornerShape(GlassDims.RowRadius) else RoundedCornerShape(50)
+    val tileShape = if (searchStyle) RoundedCornerShape(GlassDims.BadgeRadius) else CircleShape
 
     SwipeToDismissBox(
         state = dismissState,
-        backgroundContent = {
-            val color = when (dismissState.targetValue) {
-                SwipeToDismissBoxValue.EndToStart -> AccentError.copy(alpha = 0.9f)
-                SwipeToDismissBoxValue.StartToEnd -> AccentPrimary.copy(alpha = 0.9f)
-                else -> Color.Transparent
-            }
-            
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .padding(horizontal = 20.dp),
-            ) {
-                if (dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd) {
-                    Text(
-                        text = "Edit",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.align(Alignment.CenterStart)
-                    )
-                } else if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
-                    Text(
-                        text = "Delete",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    )
-                }
-            }
+        modifier = modifier.semantics {
+            customActions = listOf(
+                CustomAccessibilityAction("Edit") { onEdit(expense); true },
+                CustomAccessibilityAction("Delete") { onDelete(expense.id); true },
+            )
         },
-        enableDismissFromStartToEnd = true,
-        modifier = modifier
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(
-                    elevation = 2.dp,
-                    shape = CircleShape,
-                    ambientColor = categoryColor.copy(alpha = 0.08f),
-                    spotColor = categoryColor.copy(alpha = 0.08f)
-                )
-                .border(
-                    width = 1.dp,
-                    brush = Brush.horizontalGradient(
-                        0.0f to categoryColor,
-                        0.15f to borderColor,
-                        1.0f to borderColor
-                    ),
-                    shape = CircleShape
-                ),
-            shape = CircleShape,
-            colors = CardDefaults.cardColors(
-                containerColor = glassColor
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(76.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Spacer(modifier = Modifier.width(16.dp))
-
-                // Emoji icon
+        backgroundContent = {
+            val direction = dismissState.dismissDirection
+            val isDelete = direction == SwipeToDismissBoxValue.EndToStart
+            val active = direction != SwipeToDismissBoxValue.Settled
+            if (active) {
+                val panel = if (isDelete) g.danger else g.primary
+                val onPanel = if (isDelete) g.onDanger else g.onPrimary
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(categoryColor.copy(alpha = 0.1f)),
-                    contentAlignment = Alignment.Center
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = (dismissState.progress.coerceIn(0f, 1f) * 4f).coerceAtMost(1f)
+                        }
+                        .clip(shape)
+                        .background(panel)
+                        .border(1.dp, g.softBorder, shape),
+                    contentAlignment = if (isDelete) Alignment.CenterEnd else Alignment.CenterStart
                 ) {
-                    Text(
-                        text = category.emoji,
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Column(
+                        modifier = Modifier
+                            .width(84.dp)
+                            .fillMaxHeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+                    ) {
+                        Icon(
+                            if (isDelete) Icons.Rounded.Delete else Icons.Rounded.Edit,
+                            contentDescription = null,
+                            tint = onPanel,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(if (isDelete) "Delete" else "Edit", color = onPanel, style = AppType.labelMd)
+                    }
                 }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                // Name, category, comment
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
+            }
+        }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .then(
+                    if (searchStyle) Modifier
+                    else Modifier.softShadow(shape, categoryColor, if (g.isDark) 0.22f else 0.14f, 16.dp)
+                )
+                .glass(g, shape)
+                .padding(
+                    start = 16.dp,
+                    end = if (searchStyle) 16.dp else 20.dp,
+                    top = 12.dp,
+                    bottom = 12.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(tileShape)
+                    .background(g.categoryTint(categoryColor))
+                    .then(if (searchStyle) Modifier else Modifier.border(1.dp, categoryColor.copy(alpha = 0.45f), tileShape)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(category.emoji, fontSize = 18.sp)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    highlighted(expense.expenseName, highlightQuery, g.primaryContainer),
+                    color = g.textPrimary,
+                    style = AppType.bodyStrong,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    if (showDate) "${category.displayName} · ${DashboardViewModel.formatDate(expense.date)}" else category.displayName,
+                    color = g.textSecondary,
+                    style = AppType.caption,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (expense.comment.isNotBlank()) {
                     Text(
-                        text = expense.expenseName,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = textColor1,
-                        fontWeight = FontWeight.SemiBold,
+                        highlighted(expense.comment, highlightQuery, g.primaryContainer),
+                        color = g.textSecondary,
+                        style = AppType.caption,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(categoryColor)
-                        )
-                        Text(
-                            text = category.displayName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = textColor2,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = "·",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = textColor2
-                        )
-                        Text(
-                            text = DashboardViewModel.formatDate(expense.date),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = textColor2
-                        )
-                    }
-                    if (expense.comment.isNotBlank()) {
-                        Text(
-                            text = expense.comment,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = textColor2.copy(alpha = 0.7f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                // Amount
-                Text(
-                    text = DashboardViewModel.formatAmount(expense.amount, currencySymbol),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = textColor1,
-                    modifier = Modifier.padding(end = 16.dp)
-                )
             }
+            Text(
+                DashboardViewModel.formatAmount(expense.amount, currencySymbol),
+                color = g.textPrimary,
+                style = AppType.bodyStrong,
+                maxLines = 1
+            )
         }
+    }
+}
+
+/** Marks every case-insensitive occurrence of [query] in [text] (design: `<mark>` chip). */
+private fun highlighted(text: String, query: String?, markColor: Color): AnnotatedString {
+    val q = query?.trim().orEmpty()
+    if (q.isEmpty()) return AnnotatedString(text)
+    return buildAnnotatedString {
+        var from = 0
+        while (from <= text.length) {
+            val hit = text.indexOf(q, from, ignoreCase = true)
+            if (hit < 0) break
+            append(text.substring(from, hit))
+            withStyle(SpanStyle(background = markColor)) { append(text.substring(hit, hit + q.length)) }
+            from = hit + q.length
+        }
+        if (from < text.length) append(text.substring(from))
     }
 }

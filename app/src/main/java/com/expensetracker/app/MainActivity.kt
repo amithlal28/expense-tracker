@@ -1,6 +1,9 @@
 package com.expensetracker.app
 
 import android.os.Bundle
+import android.provider.Settings
+import androidx.compose.runtime.remember
+import com.expensetracker.app.ui.components.glass.GlassBackground
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -31,15 +34,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        com.expensetracker.app.ui.theme.BackgroundStore.init(applicationContext)
+        // Widget / launcher-shortcut "Add expense" (not replayed after rotation).
+        if (savedInstanceState == null) com.expensetracker.app.widget.QuickLaunch.handle(intent)
 
         setContent {
-            val preferences by userPreferencesRepository.userPreferencesFlow.collectAsState(
-                initial = com.expensetracker.app.data.repository.UserPreferences(
-                    themePreference = com.expensetracker.app.data.repository.ThemePreference.SYSTEM,
-                    selectedFilter = com.expensetracker.app.data.repository.ExpenseFilter.THIS_MONTH,
-                    selectedCategoryIds = emptySet()
-                )
-            )
+            // null until the stored preferences load (a few ms): drawing nothing until then avoids
+            // flashing the wrong theme on start-up.
+            val loaded by userPreferencesRepository.userPreferencesFlow.collectAsState(initial = null)
+            val preferences = loaded ?: return@setContent
 
             val isDarkTheme = when (preferences.themePreference) {
                 com.expensetracker.app.data.repository.ThemePreference.DARK -> true
@@ -47,31 +50,29 @@ class MainActivity : ComponentActivity() {
                 com.expensetracker.app.data.repository.ThemePreference.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
             }
 
-            ExpenseTrackerTheme(darkTheme = isDarkTheme) {
-                val backgroundBrush = if (isDarkTheme) {
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        colors = listOf(
-                            androidx.compose.ui.graphics.Color(0xFF0F172A), // Very Dark Blue
-                            androidx.compose.ui.graphics.Color(0xFF020617)  // Near Black
-                        )
-                    )
-                } else {
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        colors = listOf(
-                            androidx.compose.ui.graphics.Color(0xFFE2E8F0), // Cool Slate 200
-                            androidx.compose.ui.graphics.Color(0xFFCBD5E1)  // Cool Slate 300
-                        )
-                    )
-                }
+            // System "Remove animations" (animator scale 0) turns off looping/decorative motion.
+            val reduceMotion = remember {
+                Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+            }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(backgroundBrush)
-                ) {
+            ExpenseTrackerTheme(darkTheme = isDarkTheme, reduceMotion = reduceMotion) {
+                // One shared animated glass backdrop behind every screen (cross-fades on theme change).
+                GlassBackground(modifier = Modifier.fillMaxSize()) {
                     AppNavigation(authRepository = authRepository)
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        com.expensetracker.app.widget.QuickLaunch.handle(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Widgets show this month's totals: refresh them as the user leaves the app.
+        com.expensetracker.app.widget.WidgetActions.refreshAll(applicationContext)
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widgets follow the system light/dark mode, in the app's stone palette. -->
+    <color name="widget_bg">#F2FAFAF9</color>
+    <color name="widget_border">#1A1C1917</color>
+    <color name="widget_well">#0D1C1917</color>
+    <color name="widget_text">#1C1917</color>
+    <color name="widget_text_muted">#57534E</color>
+    <color name="widget_primary">#1C1917</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+</resources>

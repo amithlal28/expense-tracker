@@ -1,75 +1,94 @@
 package com.expensetracker.app.ui.budget
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.expensetracker.app.data.model.ExpenseCategory
+import com.expensetracker.app.ui.components.glass.AdaptiveContent
+import com.expensetracker.app.ui.components.glass.DashedAddButton
+import com.expensetracker.app.ui.components.glass.GlassAlertDialog
+import com.expensetracker.app.ui.components.glass.GlassCard
+import com.expensetracker.app.ui.components.glass.GlassChip
+import com.expensetracker.app.ui.components.glass.GlassDims
+import com.expensetracker.app.ui.components.glass.GlassIconButton
+import com.expensetracker.app.ui.components.glass.GlassLevel
+import com.expensetracker.app.ui.components.glass.GlassSnackbarHost
+import com.expensetracker.app.ui.components.glass.GlassTopBar
+import com.expensetracker.app.ui.components.glass.LiquidButton
+import com.expensetracker.app.ui.components.glass.LiquidProgressBar
+import com.expensetracker.app.ui.components.glass.glass
+import com.expensetracker.app.ui.components.glass.rememberRevealWindow
+import com.expensetracker.app.ui.components.glass.staggerIn
 import com.expensetracker.app.ui.dashboard.DashboardViewModel
-import com.expensetracker.app.ui.theme.AccentError
-import com.expensetracker.app.ui.theme.AccentPrimary
-import com.expensetracker.app.ui.theme.AccentSuccess
-import com.expensetracker.app.ui.theme.AccentWarning
+import com.expensetracker.app.ui.theme.AppType
+import com.expensetracker.app.ui.theme.LocalGlass
+import com.expensetracker.app.ui.theme.parseCategoryColor
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BudgetSetupScreen(
     onNavigateBack: () -> Unit,
@@ -77,25 +96,12 @@ fun BudgetSetupScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val g = LocalGlass.current
+    val reveal = rememberRevealWindow()
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        focusedBorderColor = AccentPrimary,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-        focusedContainerColor = MaterialTheme.colorScheme.surface,
-        cursorColor = AccentPrimary,
-        errorBorderColor = MaterialTheme.colorScheme.error,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        focusedLabelColor = AccentPrimary
-    )
-
+    // The screen leaves on success, so a "saved" snackbar would never be seen: go back at once.
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
-            snackbarHostState.showSnackbar("Budget saved successfully!")
             viewModel.clearSaveSuccess()
             onNavigateBack()
         }
@@ -108,9 +114,9 @@ fun BudgetSetupScreen(
         }
     }
 
-    var showDiscardDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
 
-    val handleBack = {
+    val handleBack: () -> Unit = {
         if (viewModel.hasUnsavedChanges()) {
             showDiscardDialog = true
         } else {
@@ -123,417 +129,425 @@ fun BudgetSetupScreen(
     }
 
     if (showDiscardDialog) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showDiscardDialog = false },
-            title = { Text("Discard changes?") },
-            text = { Text("You have unsaved changes. Are you sure you want to discard them?") },
-            confirmButton = {
-                androidx.compose.material3.TextButton(
-                    onClick = {
-                        showDiscardDialog = false
-                        onNavigateBack()
-                    }
-                ) {
-                    Text("Discard", color = AccentError)
-                }
+        GlassAlertDialog(
+            title = "Discard changes?",
+            message = "Your unsaved budget edits will be lost.",
+            confirmText = "Discard",
+            onConfirm = {
+                showDiscardDialog = false
+                onNavigateBack()
             },
-            dismissButton = {
-                androidx.compose.material3.TextButton(
-                    onClick = { showDiscardDialog = false }
-                ) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            onDismiss = { showDiscardDialog = false },
+            dismissText = "Keep editing",
+            destructive = true
         )
     }
 
+    val totalBudget = uiState.draftTotalBudget.toDoubleOrNull() ?: 0.0
     val unallocated = viewModel.getUnallocatedAmount()
+    val allocated = totalBudget - unallocated
     val isOverAllocated = unallocated < -0.01
+    val totalInvalid = uiState.allocationError == "Enter a valid total budget"
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { GlassSnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("Monthly Budget", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = handleBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+            GlassTopBar(title = "Set up budget", onBack = handleBack)
+        },
+        bottomBar = {
+            SetupFooter(
+                totalBudget = totalBudget,
+                allocated = allocated,
+                unallocated = unallocated,
+                isOverAllocated = isOverAllocated,
+                allocationError = uiState.allocationError,
+                isSaving = uiState.isSaving,
+                symbol = uiState.currencySymbol,
+                onSave = { viewModel.saveBudget() }
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
+        AdaptiveContent(modifier = Modifier.padding(padding)) {
             LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = GlassDims.Gutter,
+                    end = GlassDims.Gutter,
+                    top = 8.dp,
+                    bottom = GlassDims.SectionGap
+                ),
+                verticalArrangement = Arrangement.spacedBy(GlassDims.CardGap)
             ) {
-                // ── Total Budget Input ──────────────────────────
-                item {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "TOTAL BUDGET",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-                    )
-                    OutlinedTextField(
-                        value = uiState.draftTotalBudget,
-                        onValueChange = { viewModel.updateDraftTotalBudget(it) },
-                        label = { Text("Total Monthly Budget") },
-                        placeholder = { Text("${uiState.currencySymbol}0") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = textFieldColors,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        prefix = {
+                // ── Total monthly budget ─────────────────────────
+                item(key = "total") {
+                    GlassCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .staggerIn(0, reveal)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                uiState.currencySymbol,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                "Total monthly budget",
+                                color = g.textSecondary,
+                                style = AppType.sectionLabel
+                            )
+                            AmountWell(
+                                value = uiState.draftTotalBudget,
+                                onValueChange = { viewModel.updateDraftTotalBudget(it) },
+                                symbol = uiState.currencySymbol,
+                                symbolStyle = AppType.titleLg,
+                                textStyle = AppType.display,
+                                contentDescription = "Total monthly budget",
+                                isError = totalInvalid,
+                                horizontalPadding = 16.dp,
+                                verticalPadding = 12.dp,
+                                minHeight = 0.dp
                             )
                         }
-                    )
-                }
-
-                // ── Splits Header ───────────────────────────────
-                item {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "ALLOCATION SPLITS",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.sp
-                        )
-                        Text(
-                            text = "${uiState.draftSplits.size} split${if (uiState.draftSplits.size != 1) "s" else ""}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                        )
                     }
                 }
 
-                // ── Split Cards ─────────────────────────────────
+                // ── Splits header ────────────────────────────────
+                item(key = "splits_header") {
+                    Text(
+                        "Splits",
+                        color = g.textPrimary,
+                        style = AppType.titleMd,
+                        modifier = Modifier
+                            .staggerIn(1, reveal)
+                            .padding(top = GlassDims.SectionGap - GlassDims.CardGap)
+                    )
+                }
+
+                // ── Split cards ──────────────────────────────────
                 itemsIndexed(
                     items = uiState.draftSplits,
                     key = { _, split -> split.id }
                 ) { index, draftSplit ->
-                    val assignedElsewhere = viewModel.getAssignedCategoryIds(draftSplit.id)
-                    val totalBudget = uiState.draftTotalBudget.toDoubleOrNull() ?: 0.0
-                    val splitAmount = draftSplit.amount.toDoubleOrNull() ?: 0.0
-                    val splitFraction = if (totalBudget > 0) (splitAmount / totalBudget).toFloat().coerceIn(0f, 1f) else 0f
-
-                    Column(
+                    SplitEditorCard(
+                        index = index,
+                        split = draftSplit,
+                        categories = uiState.categories,
+                        assignedElsewhere = viewModel.getAssignedCategoryIds(draftSplit.id),
+                        totalBudget = totalBudget,
+                        symbol = uiState.currencySymbol,
+                        canRemove = uiState.draftSplits.size > 1,
+                        onAmountChange = { viewModel.updateSplitAmount(draftSplit.id, it) },
+                        onRemove = { viewModel.removeSplit(draftSplit.id) },
+                        onToggleCategory = { viewModel.toggleCategoryInSplit(draftSplit.id, it) },
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.surface)
-                            .border(
-                                1.dp,
-                                MaterialTheme.colorScheme.outlineVariant,
-                                RoundedCornerShape(20.dp)
-                            )
-                            .padding(16.dp)
-                    ) {
-                        // Split header with delete button
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Split ${index + 1}",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            if (uiState.draftSplits.size > 1) {
-                                IconButton(
-                                    onClick = { viewModel.removeSplit(draftSplit.id) },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.Close,
-                                        contentDescription = "Remove split",
-                                        tint = AccentError,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Amount input
-                        OutlinedTextField(
-                            value = draftSplit.amount,
-                            onValueChange = { viewModel.updateSplitAmount(draftSplit.id, it) },
-                            label = { Text("Amount") },
-                            placeholder = { Text("${uiState.currencySymbol}0") },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = textFieldColors,
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            prefix = {
-                                Text(
-                                    uiState.currencySymbol,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        )
-
-                        // Split proportion bar
-                        if (splitAmount > 0 && totalBudget > 0) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                progress = { splitFraction },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp)
-                                    .clip(RoundedCornerShape(2.dp)),
-                                color = AccentPrimary,
-                                trackColor = MaterialTheme.colorScheme.outlineVariant
-                            )
-                            Text(
-                                text = "${(splitFraction * 100).toInt()}% of total",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.padding(top = 2.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Category label
-                        Text(
-                            text = "Categories",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Category chips
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            uiState.categories.forEach { category ->
-                                val isSelected = category.id in draftSplit.selectedCategoryIds
-                                val isDisabled = category.id in assignedElsewhere
-                                val catColor = try {
-                                    Color(android.graphics.Color.parseColor(category.colorHex))
-                                } catch (e: Exception) {
-                                    AccentPrimary
-                                }
-
-                                val chipBg = when {
-                                    isSelected -> catColor.copy(alpha = 0.15f)
-                                    isDisabled -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                }
-                                val chipBorder = when {
-                                    isSelected -> catColor.copy(alpha = 0.5f)
-                                    isDisabled -> MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                                    else -> MaterialTheme.colorScheme.outline
-                                }
-                                val chipTextColor = when {
-                                    isSelected -> catColor
-                                    isDisabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(chipBg)
-                                        .border(1.dp, chipBorder, RoundedCornerShape(10.dp))
-                                        .then(
-                                            if (!isDisabled) {
-                                                Modifier.clickable {
-                                                    viewModel.toggleCategoryInSplit(
-                                                        draftSplit.id,
-                                                        category.id
-                                                    )
-                                                }
-                                            } else Modifier
-                                        )
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = category.emoji,
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(
-                                            text = category.displayName,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = chipTextColor,
-                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                            .animateItem()
+                            .staggerIn(index + 2, reveal)
+                    )
                 }
 
-                // ── Add Split Button ────────────────────────────
-                item {
-                    Row(
+                // ── Add split ────────────────────────────────────
+                item(key = "add_split") {
+                    DashedAddButton(
+                        text = "Add split",
+                        onClick = { viewModel.addSplit() },
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .border(
-                                1.dp,
-                                AccentPrimary.copy(alpha = 0.3f),
-                                RoundedCornerShape(16.dp)
-                            )
-                            .clickable { viewModel.addSplit() }
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Rounded.Add,
-                            contentDescription = "Add split",
-                            tint = AccentPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Add Split",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = AccentPrimary,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                            .animateItem()
+                            .staggerIn(uiState.draftSplits.size + 2, reveal),
+                        height = 48.dp,
+                        fillWidth = true
+                    )
                 }
-
-                item { Spacer(modifier = Modifier.height(8.dp)) }
             }
+        }
+    }
+}
 
-            // ── Sticky Footer: Unallocated + Save ──────────
-            Column(
+/**
+ * Recessed amount input (design: black/25 well, white/15 border, radius 14; border turns primary
+ * while focused, danger on a validation error).
+ */
+@Composable
+private fun AmountWell(
+    value: String,
+    onValueChange: (String) -> Unit,
+    symbol: String,
+    symbolStyle: TextStyle,
+    textStyle: TextStyle,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    horizontalPadding: Dp = 12.dp,
+    verticalPadding: Dp = 0.dp,
+    minHeight: Dp = 48.dp,
+) {
+    val g = LocalGlass.current
+    val shape = RoundedCornerShape(GlassDims.FieldRadius)
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val borderColor by animateColorAsState(
+        when {
+            isError -> g.danger
+            focused -> g.primary
+            else -> Color.Transparent
+        },
+        tween(120),
+        label = "wellBorder"
+    )
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = textStyle.copy(color = g.textPrimary),
+        cursorBrush = SolidColor(g.primary),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        interactionSource = interaction,
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { this.contentDescription = contentDescription },
+        decorationBox = { inner ->
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .heightIn(min = minHeight)
+                    .glass(g, shape, GlassLevel.Soft)
+                    .border(1.dp, borderColor, shape)
+                    .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (horizontalPadding > 12.dp) 8.dp else 4.dp)
             ) {
-                // Unallocated indicator
-                val totalBudgetVal = uiState.draftTotalBudget.toDoubleOrNull() ?: 0.0
-                if (totalBudgetVal > 0) {
-                    val indicatorColor by animateColorAsState(
-                        targetValue = if (isOverAllocated) AccentError else AccentSuccess,
-                        label = "indicator_color"
+                Text(symbol, color = g.textSecondary, style = symbolStyle)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) {
+                        Text("0", color = g.textTertiary, style = textStyle)
+                    }
+                    inner()
+                }
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SplitEditorCard(
+    index: Int,
+    split: DraftSplit,
+    categories: List<ExpenseCategory>,
+    assignedElsewhere: Set<String>,
+    totalBudget: Double,
+    symbol: String,
+    canRemove: Boolean,
+    onAmountChange: (String) -> Unit,
+    onRemove: () -> Unit,
+    onToggleCategory: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val g = LocalGlass.current
+    val splitAmount = split.amount.toDoubleOrNull() ?: 0.0
+    val fraction = if (totalBudget > 0) (splitAmount / totalBudget).toFloat() else 0f
+    val accent = categories.firstOrNull { it.id in split.selectedCategoryIds }
+        ?.let { parseCategoryColor(it.colorHex, g.primary) } ?: g.primary
+    val barColors = if (fraction > 1f) listOf(g.dangerSoft, g.danger)
+    else listOf(accent, lerp(accent, Color.White, 0.35f))
+
+    GlassCard(modifier = modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                AmountWell(
+                    value = split.amount,
+                    onValueChange = onAmountChange,
+                    symbol = symbol,
+                    symbolStyle = AppType.bodyStrong,
+                    textStyle = AppType.titleMd,
+                    contentDescription = "Split ${index + 1} amount",
+                    modifier = Modifier.weight(1f)
+                )
+                if (canRemove) {
+                    GlassIconButton(
+                        icon = Icons.Rounded.Close,
+                        contentDescription = "Remove split ${index + 1}",
+                        onClick = onRemove,
+                        tint = g.textSecondary
                     )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(indicatorColor.copy(alpha = 0.1f))
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (isOverAllocated) {
-                            Icon(
-                                Icons.Rounded.Warning,
-                                contentDescription = "Warning",
-                                tint = AccentError,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Over-allocated by ${DashboardViewModel.formatAmount(kotlin.math.abs(unallocated), uiState.currencySymbol)}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = AccentError,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        } else {
-                            Text(
-                                text = "Unallocated: ${DashboardViewModel.formatAmount(unallocated, uiState.currencySymbol)}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = AccentSuccess,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
                 }
+            }
 
-                // Allocation error
-                AnimatedVisibility(
-                    visible = uiState.allocationError != null,
-                    enter = fadeIn() + slideInVertically { -it / 2 },
-                    exit = fadeOut()
-                ) {
-                    uiState.allocationError?.let { error ->
-                        Text(
-                            text = error,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AccentError,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LiquidProgressBar(fraction = fraction, colors = barColors, height = 8.dp)
+                Text(
+                    "${(fraction * 100).roundToInt()}% of total",
+                    color = if (fraction > 1f) g.danger else g.textSecondary,
+                    style = AppType.caption
+                )
+            }
 
-                // Save button
-                Button(
-                    onClick = { viewModel.saveBudget() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    enabled = !uiState.isSaving && !isOverAllocated,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentPrimary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = AccentPrimary.copy(alpha = 0.4f)
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
-                ) {
-                    if (uiState.isSaving) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.5.dp
-                        )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                categories.forEach { category ->
+                    if (category.id in assignedElsewhere) {
+                        InUseChip(category)
                     } else {
-                        Text(
-                            text = "Save Budget",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                        GlassChip(
+                            text = "${category.emoji} ${category.displayName}",
+                            selected = category.id in split.selectedCategoryIds,
+                            onClick = { onToggleCategory(category.id) },
+                            tint = parseCategoryColor(category.colorHex, g.primary)
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Category already used by another split (design: recessed, muted caption, not tappable). */
+@Composable
+private fun InUseChip(category: ExpenseCategory) {
+    val g = LocalGlass.current
+    Box(
+        modifier = Modifier
+            .heightIn(min = GlassDims.ChipHeight)
+            .glass(g, CircleShape, GlassLevel.Soft)
+            .semantics { contentDescription = "${category.displayName}, in use by another split" }
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            "${category.emoji} ${category.displayName} · in use",
+            color = g.textSecondary,
+            style = AppType.caption,
+            maxLines = 1
+        )
+    }
+}
+
+/** Pinned footer: allocation status + Save (design: glass bar with a top hairline). */
+@Composable
+private fun SetupFooter(
+    totalBudget: Double,
+    allocated: Double,
+    unallocated: Double,
+    isOverAllocated: Boolean,
+    allocationError: String?,
+    isSaving: Boolean,
+    symbol: String,
+    onSave: () -> Unit,
+) {
+    val g = LocalGlass.current
+    val lineColor by animateColorAsState(
+        if (isOverAllocated) g.danger else g.divider,
+        tween(120),
+        label = "footerLine"
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(g.sheet)
+            .background(g.glassBrush)
+            .drawBehind {
+                drawLine(lineColor, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
+            }
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(horizontal = GlassDims.Gutter, vertical = 12.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = GlassDims.MaxContentWidth - GlassDims.Gutter * 2)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (isOverAllocated) {
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        Icons.Rounded.Error,
+                        contentDescription = null,
+                        tint = g.danger,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(20.dp)
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "Over-allocated by ${DashboardViewModel.formatAmount(abs(unallocated), symbol)}",
+                            color = g.danger,
+                            style = AppType.labelMd
+                        )
+                        Text(
+                            "Splits add up to more than the total budget",
+                            color = g.danger,
+                            style = AppType.caption
+                        )
+                    }
+                }
+            } else if (totalBudget > 0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Unallocated ${DashboardViewModel.formatAmount(unallocated.coerceAtLeast(0.0), symbol)}",
+                        color = g.success,
+                        style = AppType.labelMd,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        "${DashboardViewModel.formatAmount(allocated, symbol)} of ${DashboardViewModel.formatAmount(totalBudget, symbol)}",
+                        color = g.textSecondary,
+                        style = AppType.caption
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = allocationError != null && !isOverAllocated,
+                enter = expandVertically(tween(240)) + fadeIn(tween(240)),
+                exit = shrinkVertically(tween(240)) + fadeOut(tween(120))
+            ) {
+                Text(
+                    text = allocationError.orEmpty(),
+                    color = g.danger,
+                    style = AppType.caption
+                )
+            }
+
+            SaveButton(
+                enabled = !isOverAllocated,
+                loading = isSaving,
+                onClick = onSave
+            )
+        }
+    }
+}
+
+/** Primary save; disabled (over-allocated) state is a muted recessed well per the design. */
+@Composable
+private fun SaveButton(enabled: Boolean, loading: Boolean, onClick: () -> Unit) {
+    val g = LocalGlass.current
+    if (enabled) {
+        LiquidButton(text = "Save budget", onClick = onClick, loading = loading)
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(GlassDims.ButtonHeight)
+                .glass(g, RoundedCornerShape(GlassDims.FieldRadius), GlassLevel.Soft)
+                .semantics { contentDescription = "Save budget, disabled" },
+            contentAlignment = Alignment.Center
+        ) {
+            if (loading) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), color = g.textSecondary, strokeWidth = 2.5.dp)
+            } else {
+                Text("Save budget", color = g.textSecondary, style = AppType.labelLg)
             }
         }
     }

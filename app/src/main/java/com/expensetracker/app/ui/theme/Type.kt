@@ -25,106 +25,64 @@ val InterFontFamily = FontFamily(
     Font(googleFont = InterFont, fontProvider = provider, weight = FontWeight.ExtraBold),
 )
 
+/**
+ * Amounts use Inter too (the design's single typeface); digits are tabular through [AppTypography]
+ * and [AppType], which set the "tnum" feature. Kept as a name so existing call sites compile.
+ */
+val NumberFontFamily = InterFontFamily
+
+private const val TNUM = "tnum"
+
+private fun style(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
+    fontFamily = InterFontFamily,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = tracking.sp,
+    fontFeatureSettings = TNUM,
+)
+
+/**
+ * The design's text tokens (Stitch design system). Use these in screens:
+ * `Text("Spent this week", style = AppType.sectionLabel, color = g.textSecondary)`.
+ */
+object AppType {
+    /** 32/38 Bold: hero amounts. */
+    val display = style(32, 38, FontWeight.Bold, -0.5f)
+    /** 20/26 SemiBold: screen titles, sheet titles, section headers ("Spending"). */
+    val titleLg = style(20, 26, FontWeight.SemiBold, -0.2f)
+    /** 16/22 SemiBold: card titles, names. */
+    val titleMd = style(16, 22, FontWeight.SemiBold, -0.1f)
+    /** 13/18 SemiBold: section labels, field labels (sentence case, muted). */
+    val sectionLabel = style(13, 18, FontWeight.SemiBold)
+    /** 15/22 Regular: body text, inputs. */
+    val body = style(15, 22, FontWeight.Normal)
+    /** 15/22 SemiBold: list row titles. */
+    val bodyStrong = style(15, 22, FontWeight.SemiBold)
+    /** 14/20 SemiBold: buttons, chips. */
+    val labelLg = style(14, 20, FontWeight.SemiBold)
+    /** 12/16 SemiBold: small labels, row amounts, selected tabs. */
+    val labelMd = style(12, 16, FontWeight.SemiBold)
+    /** 12/16 Regular: captions, metadata, unselected tabs. */
+    val caption = style(12, 16, FontWeight.Normal)
+    /** 11/14 Medium: tiny badges ("left", "Synced"). */
+    val labelSm = style(11, 14, FontWeight.Medium)
+}
+
 val AppTypography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 42.sp,
-        lineHeight = 50.sp,
-        letterSpacing = (-1.5).sp
-    ),
-    displayMedium = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.5).sp
-    ),
-    displaySmall = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 36.sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.5).sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 28.sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 26.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.1.sp
-    ),
-    titleSmall = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.15.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.25.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
-        letterSpacing = 0.5.sp
-    ),
+    displayLarge = style(40, 48, FontWeight.Bold, -1f),
+    displayMedium = style(32, 38, FontWeight.Bold, -0.5f),
+    displaySmall = style(28, 34, FontWeight.Bold, -0.4f),
+    headlineLarge = style(24, 30, FontWeight.SemiBold, -0.3f),
+    headlineMedium = style(20, 26, FontWeight.SemiBold, -0.2f),
+    headlineSmall = style(18, 24, FontWeight.SemiBold, -0.2f),
+    titleLarge = style(20, 26, FontWeight.SemiBold, -0.2f),
+    titleMedium = style(16, 22, FontWeight.SemiBold, -0.1f),
+    titleSmall = style(14, 20, FontWeight.SemiBold),
+    bodyLarge = style(15, 22, FontWeight.Normal),
+    bodyMedium = style(14, 20, FontWeight.Normal),
+    bodySmall = style(12, 16, FontWeight.Normal),
+    labelLarge = style(14, 20, FontWeight.SemiBold),
+    labelMedium = style(12, 16, FontWeight.SemiBold),
+    labelSmall = style(11, 14, FontWeight.Medium),
 )
