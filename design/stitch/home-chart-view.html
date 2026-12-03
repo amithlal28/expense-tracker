@@ -1,0 +1,509 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — Expense Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4e42dcd0698ae624===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cat-savings': '#818CF8',
+        'cat-savings-tint': '#2E2B4F',
+        'cat-food': '#FBBF24',
+        'cat-food-tint': '#3B2D14',
+        'cat-games': '#2DD4BF',
+        'cat-games-tint': '#133532',
+        'cat-personal': '#C084FC',
+        'cat-personal-tint': '#35214D',
+        'cat-bills': '#60A5FA',
+        'cat-bills-tint': '#1B3154',
+        'cat-travel': '#38BDF8',
+        'cat-travel-tint': '#153247',
+        'cat-home': '#34D399',
+        'cat-home-tint': '#12382A',
+        'cat-petrol': '#FB923C',
+        'cat-petrol-tint': '#3D2412',
+        'light-background': '#F6F7F9',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-primary': '#1C1917',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E7E5E4',
+        'light-on-primary-container': '#1C1917',
+        'light-on-surface': '#1C1917',
+        'light-on-surface-muted': '#57534E',
+        'light-outline': '#D6D3D1',
+        'light-success': '#16A34A',
+        'light-success-text': '#15803D',
+        'light-on-success': '#272727',
+        'light-warning': '#D97706',
+        'light-on-warning': '#2A2A2A',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'dark-background': '#1C1917',
+        'dark-surface': '#4E4A46',
+        'dark-surface-subtle': '#292524',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#1C1917',
+        'dark-primary-container': '#57534E',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#E7E5E4',
+        'dark-outline': '#78716C',
+        'dark-success': '#4ADE80',
+        'dark-success-text': '#86EFAC',
+        'dark-on-success': '#052E16',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#451A03',
+        'dark-danger': '#FECACA',
+        'dark-on-danger': '#450A0A',
+      },
+      borderRadius: {
+        'badge': '12px',
+        'control': '14px',
+        'row': '16px',
+        'card': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'screen': '20px',
+        'section': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'section-label': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-original-css="ac44dacfd4789fc5===../../images/spatial_bg.jpg">
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .donut-slice {
+      transition: opacity 120ms ease-out, stroke-width 120ms ease-out;
+      cursor: pointer;
+    }
+    .liquid-mesh {
+      background-color: #1C1917;
+      background-image: linear-gradient(rgba(18, 16, 15, 0.56), rgba(18, 16, 15, 0.64)), url('https://lh3.googleusercontent.com/aida/ALJJyrDZUzMgQGrjkDSzVXhjq8Pam7ZECvljZBr9N6nERHOBBlZJrH8e2YqtX7SW00n9_8j4soVk-VcYnXYQNr_R7olsoCWQseKh1z1sbjzr_EXANFpQ3Mxs6jVNOlxvETYabwqJ3gezmX_lNSRIPRYW0NKdZyNO4s_WIo1Xlu3MbTLfVt1shV7Gnf6aVBndtkxLXxVZWIZeNx9X-Qo8D8K0tS7dJbTeFAB-sfuBVLpPhmCGU9ztUJeJq8tboDjwo0hh1w');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .glass-surface {
+      background: linear-gradient(155deg, rgba(112, 106, 100, 0.56) 0%, rgba(74, 70, 66, 0.62) 100%) !important;
+      backdrop-filter: blur(40px) saturate(140%);
+      -webkit-backdrop-filter: blur(40px) saturate(140%);
+      border-color: rgba(255, 255, 255, 0.28) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40), 0 20px 44px rgba(0, 0, 0, 0.32);
+    }
+    .glass-pill {
+      background: linear-gradient(155deg, rgba(124, 118, 112, 0.64) 0%, rgba(84, 79, 75, 0.70) 100%) !important;
+      backdrop-filter: blur(44px) saturate(150%);
+      -webkit-backdrop-filter: blur(44px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.34) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 16px 36px rgba(0, 0, 0, 0.36);
+    }
+    .glass-subtle {
+      background: rgba(24, 22, 20, 0.38) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+    .glass-toggle-track {
+      background: rgba(255, 255, 255, 0.30) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.20);
+    }
+    .glass-toggle-thumb {
+      background: #FFFFFF !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto liquid-mesh flex flex-col justify-between pb-[104px]">
+    <div>
+      <!-- Top Android Status Bar -->
+      <div class="flex items-center justify-between px-screen pt-md pb-sm text-dark-on-surface">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-xs text-dark-on-surface" aria-hidden="true">
+          <span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[16px]">wifi</span>
+          <span class="material-symbols-outlined text-[16px]">battery_full</span>
+        </div>
+      </div>
+
+      <!-- 1. Header -->
+      <header class="flex items-center justify-between px-screen pt-sm pb-lg">
+        <div class="flex items-center gap-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBr_jIHbOKyjn9uH1TJ3wywuuzGQnAJRZO_BradFpabHAurKzggiFoRuE5c9qme_5lSbFlc5OKp7uTOMYdItNMgMWorVsA6Biv-4aO3g_N_pgsxt4xUA1na5U3xbi_m4tUBgU7gKwGT5NVgoqSo6Dip560PnbiYcKeZyia_-MKxi4vN2XLcIG78cVD3FwDBr5YziWAME2Iev8-xob9eDLuszBar18RUn02TVSNIk5Lved7KciD8IRN-k-CGpbXeD20" alt="Alex profile photo" class="w-[44px] h-[44px] rounded-full object-cover border border-dark-outline shrink-0" data-stitch-original-src="1ca46ce0639cbf26===../../images/avatar_alex.jpg">
+          <div class="flex flex-col">
+            <span data-design-text-token="caption" class="font-caption text-caption text-dark-on-surface-muted">Good evening,</span>
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Alex</h1>
+          </div>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-dark-surface-subtle glass-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[24px]">settings</span>
+        </button>
+      </header>
+
+      <main class="px-screen flex flex-col gap-section">
+        <!-- 2. Summary Card -->
+        <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" aria-label="Spending summary" class="bg-dark-surface glass-surface border border-dark-outline rounded-card p-screen flex flex-col gap-lg">
+          <!-- Segmented Control -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Time period" class="grid grid-cols-5 p-xs rounded-full bg-dark-surface-subtle glass-subtle">
+              <button role="tab" aria-selected="false" tabindex="-1" class="period-tab py-xs rounded-full font-caption text-caption text-dark-on-surface-muted transition-colors duration-state-change">
+                <span data-design-text-token="caption">Today</span>
+              </button>
+              <button role="tab" aria-selected="true" tabindex="0" class="period-tab py-xs rounded-full bg-dark-surface text-dark-on-surface font-label text-label-md shadow-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Week</span>
+              </button>
+              <button role="tab" aria-selected="false" tabindex="-1" class="period-tab py-xs rounded-full font-caption text-caption text-dark-on-surface-muted transition-colors duration-state-change">
+                <span data-design-text-token="caption">Month</span>
+              </button>
+              <button role="tab" aria-selected="false" tabindex="-1" class="period-tab py-xs rounded-full font-caption text-caption text-dark-on-surface-muted transition-colors duration-state-change">
+                <span data-design-text-token="caption">Year</span>
+              </button>
+              <button role="tab" aria-selected="false" tabindex="-1" class="period-tab py-xs rounded-full font-caption text-caption text-dark-on-surface-muted transition-colors duration-state-change">
+                <span data-design-text-token="caption">All</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Amount + Budget Ring Row -->
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="section-label" class="font-label text-section-label text-dark-on-surface-muted">Spent this week</span>
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-dark-on-surface tabular-nums">₹5,958</p>
+            </div>
+
+            <!-- Compact Circular Budget Ring -->
+            <button type="button" aria-label="Open monthly budget details, ₹19.5K left" class="relative w-[84px] h-[84px] shrink-0 flex items-center justify-center rounded-full bg-black/20 border border-white/15 shadow-inner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <svg class="w-[84px] h-[84px] -rotate-90" viewBox="0 0 84 84" aria-hidden="true" style="filter: drop-shadow(0 0 8px rgba(129, 140, 248, 0.35));">
+                <defs>
+                  <linearGradient id="budgetRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF"></stop>
+                    <stop offset="55%" stop-color="#93C5FD"></stop>
+                    <stop offset="100%" stop-color="#34D399"></stop>
+                  </linearGradient>
+                </defs>
+                <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(0, 0, 0, 0.30)" stroke-width="7"></circle>
+                <circle cx="42" cy="42" r="34" fill="none" stroke="url(#budgetRingGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="47.0"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums leading-tight">₹19.5K</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-muted leading-tight">left</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Luminous Budget Progress Bar -->
+          <div class="flex flex-col gap-sm">
+            <div class="w-full h-sm rounded-full bg-dark-surface-subtle glass-subtle overflow-hidden">
+              <div class="h-full w-[22%] rounded-full bg-gradient-to-r from-cat-travel via-cat-savings to-cat-home shadow-[0_0_12px_rgba(56,189,248,0.55)]"></div>
+            </div>
+            <div class="flex items-center justify-between text-dark-on-surface-muted">
+              <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">₹5.5K of ₹25K budget</span>
+              <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">28 days left</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Spending Section Header + 4. Filter Row + 5. Spending Breakdown Card -->
+        <section class="flex flex-col gap-md" aria-label="Spending breakdown">
+          <!-- Section Header -->
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Spending</h2>
+            <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+              <div role="tablist" aria-label="Spending view" class="inline-flex items-center p-xs rounded-control bg-dark-surface glass-surface border border-dark-outline gap-xs">
+                <button role="tab" aria-selected="true" aria-label="Chart view" tabindex="0" class="inline-flex items-center justify-center w-[36px] h-[32px] rounded-badge bg-dark-primary-container text-dark-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span>
+                </button>
+                <button role="tab" aria-selected="false" aria-label="List view" tabindex="-1" class="inline-flex items-center justify-center w-[36px] h-[32px] rounded-badge text-dark-on-surface-muted hover:text-dark-on-surface">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">view_agenda</span>
+                </button>
+                <button role="tab" aria-selected="false" aria-label="Table view" tabindex="-1" class="inline-flex items-center justify-center w-[36px] h-[32px] rounded-badge text-dark-on-surface-muted hover:text-dark-on-surface">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">table_rows</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Row -->
+          <div class="flex items-center gap-sm flex-wrap">
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center gap-xs h-[36px] px-lg rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-subtle glass-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span data-design-text-token="label-lg">This week</span>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-muted" aria-hidden="true">expand_more</span>
+            </button>
+
+            <button data-component-id="chip-filter-2" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center gap-xs h-[36px] px-lg rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-subtle glass-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span data-design-text-token="label-lg">All categories</span>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-muted" aria-hidden="true">expand_more</span>
+            </button>
+          </div>
+
+          <!-- Spending Breakdown Card -->
+          <article data-component-id="card-outlined-breakdown" data-component-type="card" data-component-variant="outlined" class="bg-dark-surface glass-surface border border-dark-outline rounded-card p-screen flex flex-col gap-lg">
+            <header class="flex items-center justify-between">
+              <span data-design-text-token="section-label" class="font-label text-section-label text-dark-on-surface-muted">4 categories</span>
+              <span id="slice-hint" data-design-text-token="caption" class="font-caption text-caption text-dark-on-surface-muted">Tap a slice to inspect</span>
+            </header>
+
+            <div class="flex flex-col items-center gap-lg">
+              <!-- Donut Chart -->
+              <div class="relative w-[168px] h-[168px] shrink-0 flex items-center justify-center">
+                <div class="absolute inset-[14px] rounded-full bg-cat-savings/15 blur-xl pointer-events-none" aria-hidden="true"></div>
+                <svg class="w-[168px] h-[168px] -rotate-90 drop-shadow-[0_8px_20px_rgba(0,0,0,0.4)]" viewBox="0 0 140 140" role="img" aria-label="Spending by category donut chart">
+                  <defs>
+                    <linearGradient id="grad-savings" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#6EE7B7"></stop>
+                      <stop offset="100%" stop-color="#10B981"></stop>
+                    </linearGradient>
+                    <linearGradient id="grad-food" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FCD34D"></stop>
+                      <stop offset="100%" stop-color="#F59E0B"></stop>
+                    </linearGradient>
+                    <linearGradient id="grad-games" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#7DD3FC"></stop>
+                      <stop offset="100%" stop-color="#0EA5E9"></stop>
+                    </linearGradient>
+                    <linearGradient id="grad-personal" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#C4B5FD"></stop>
+                      <stop offset="100%" stop-color="#8B5CF6"></stop>
+                    </linearGradient>
+                  </defs>
+                  <!-- Recessed outer halo track -->
+                  <circle cx="70" cy="70" r="52" fill="none" stroke="rgba(0,0,0,0.32)" stroke-width="18"></circle>
+                  <!-- Savings 83% -->
+                  <circle data-cat="savings" data-label="Savings" data-amount="₹5,000" data-pct="83%" cx="70" cy="70" r="52" fill="none" stroke="url(#grad-savings)" class="donut-slice" stroke-width="15" stroke-linecap="round" stroke-dasharray="256.2 326.73" stroke-dashoffset="0"></circle>
+                  <!-- Food 12% -->
+                  <circle data-cat="food" data-label="Food" data-amount="₹716" data-pct="12%" cx="70" cy="70" r="52" fill="none" stroke="url(#grad-food)" class="donut-slice" stroke-width="15" stroke-linecap="round" stroke-dasharray="37.0 326.73" stroke-dashoffset="-261.2"></circle>
+                  <!-- Games 2% -->
+                  <circle data-cat="games" data-label="Games" data-amount="₹165" data-pct="2%" cx="70" cy="70" r="52" fill="none" stroke="url(#grad-games)" class="donut-slice" stroke-width="15" stroke-linecap="round" stroke-dasharray="8.5 326.73" stroke-dashoffset="-303.2"></circle>
+                  <!-- Personal 1% -->
+                  <circle data-cat="personal" data-label="Personal" data-amount="₹77" data-pct="1%" cx="70" cy="70" r="52" fill="none" stroke="url(#grad-personal)" class="donut-slice" stroke-width="15" stroke-linecap="round" stroke-dasharray="4.5 326.73" stroke-dashoffset="-316.7"></circle>
+                </svg>
+                <div class="absolute w-[92px] h-[92px] rounded-full bg-black/30 border border-white/15 shadow-inner backdrop-blur-md flex flex-col items-center justify-center text-center pointer-events-none px-sm">
+                  <span id="donut-center-label" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-muted leading-tight">Total</span>
+                  <span id="donut-center-value" data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface tabular-nums leading-tight">₹6.0K</span>
+                </div>
+              </div>
+
+              <!-- Category Breakdown List -->
+              <ul class="w-full flex flex-col gap-sm">
+                <li>
+                  <button type="button" data-cat-row="savings" class="w-full flex items-center gap-md px-md py-sm rounded-row bg-black/15 border border-white/10 text-left transition-all duration-state-change hover:bg-white/10">
+                    <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded-badge bg-cat-savings-tint border border-cat-savings/40 shadow-inner text-[16px] shrink-0">💰</span>
+                    <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                      <div class="flex items-center justify-between gap-sm">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Savings</span>
+                        <div class="flex items-center gap-sm shrink-0">
+                          <span data-design-text-token="caption" class="font-caption text-caption text-dark-on-surface-muted tabular-nums">83%</span>
+                          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums">₹5,000</span>
+                        </div>
+                      </div>
+                      <div class="w-full h-1 rounded-full bg-black/30 overflow-hidden">
+                        <div class="h-full w-[83%] rounded-full bg-gradient-to-r from-cat-savings to-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.6)]"></div>
+                      </div>
+                    </div>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-cat-row="food" class="w-full flex items-center gap-md px-md py-sm rounded-row bg-black/15 border border-white/10 text-left transition-all duration-state-change hover:bg-white/10">
+                    <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded-badge bg-cat-food-tint border border-cat-food/40 shadow-inner text-[16px] shrink-0">🍕</span>
+                    <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                      <div class="flex items-center justify-between gap-sm">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Food</span>
+                        <div class="flex items-center gap-sm shrink-0">
+                          <span data-design-text-token="caption" class="font-caption text-caption text-dark-on-surface-muted tabular-nums">12%</span>
+                          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums">₹716</span>
+                        </div>
+                      </div>
+                      <div class="w-full h-1 rounded-full bg-black/30 overflow-hidden">
+                        <div class="h-full w-[12%] rounded-full bg-gradient-to-r from-cat-food to-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.6)]"></div>
+                      </div>
+                    </div>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-cat-row="games" class="w-full flex items-center gap-md px-md py-sm rounded-row bg-black/15 border border-white/10 text-left transition-all duration-state-change hover:bg-white/10">
+                    <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded-badge bg-cat-games-tint border border-cat-games/40 shadow-inner text-[16px] shrink-0">🎮</span>
+                    <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                      <div class="flex items-center justify-between gap-sm">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Games</span>
+                        <div class="flex items-center gap-sm shrink-0">
+                          <span data-design-text-token="caption" class="font-caption text-caption text-dark-on-surface-muted tabular-nums">2%</span>
+                          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums">₹165</span>
+                        </div>
+                      </div>
+                      <div class="w-full h-1 rounded-full bg-black/30 overflow-hidden">
+                        <div class="h-full w-[4%] rounded-full bg-gradient-to-r from-cat-games to-sky-300 shadow-[0_0_8px_rgba(56,189,248,0.6)]"></div>
+                      </div>
+                    </div>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-cat-row="personal" class="w-full flex items-center gap-md px-md py-sm rounded-row bg-black/15 border border-white/10 text-left transition-all duration-state-change hover:bg-white/10">
+                    <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded-badge bg-cat-personal-tint border border-cat-personal/40 shadow-inner text-[16px] shrink-0">🧑</span>
+                    <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                      <div class="flex items-center justify-between gap-sm">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Personal</span>
+                        <div class="flex items-center gap-sm shrink-0">
+                          <span data-design-text-token="caption" class="font-caption text-caption text-dark-on-surface-muted tabular-nums">1%</span>
+                          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums">₹77</span>
+                        </div>
+                      </div>
+                      <div class="w-full h-1 rounded-full bg-black/30 overflow-hidden">
+                        <div class="h-full w-[2%] rounded-full bg-gradient-to-r from-cat-personal to-violet-300 shadow-[0_0_8px_rgba(167,139,250,0.6)]"></div>
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- 6. Floating Bottom Bar -->
+    <nav aria-label="Primary actions" class="fixed bottom-lg left-1/2 -translate-x-1/2 w-[calc(100%-40px)] max-w-[350px] z-20">
+      <div class="flex items-center justify-between px-lg py-sm rounded-full bg-dark-surface glass-surface border border-dark-outline shadow-lg">
+        <button type="button" class="flex items-center gap-xs px-md h-[48px] rounded-full text-dark-on-surface-muted hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Search</span>
+        </button>
+
+        <button type="button" aria-label="Add expense" class="inline-flex items-center justify-center w-[52px] h-[52px] -my-xs rounded-full bg-dark-primary text-dark-on-primary shadow-md transition-transform duration-state-change hover:opacity-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
+        </button>
+
+        <button type="button" class="flex items-center gap-xs px-md h-[48px] rounded-full text-dark-on-surface-muted hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Transactions</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var slices = document.querySelectorAll('.donut-slice');
+      var rows = document.querySelectorAll('[data-cat-row]');
+      var centerLabel = document.getElementById('donut-center-label');
+      var centerValue = document.getElementById('donut-center-value');
+      var hint = document.getElementById('slice-hint');
+      var activeCat = null;
+
+      function updateSelection(cat) {
+        if (activeCat === cat) {
+          activeCat = null;
+        } else {
+          activeCat = cat;
+        }
+
+        slices.forEach(function (slice) {
+          var sCat = slice.getAttribute('data-cat');
+          if (!activeCat) {
+            slice.style.opacity = '1';
+            slice.setAttribute('stroke-width', '12');
+          } else if (sCat === activeCat) {
+            slice.style.opacity = '1';
+            slice.setAttribute('stroke-width', '15');
+            centerLabel.textContent = slice.getAttribute('data-label') + ' · ' + slice.getAttribute('data-pct');
+            centerValue.textContent = slice.getAttribute('data-amount');
+          } else {
+            slice.style.opacity = '0.28';
+            slice.setAttribute('stroke-width', '12');
+          }
+        });
+
+        rows.forEach(function (row) {
+          var rCat = row.getAttribute('data-cat-row');
+          if (activeCat && rCat === activeCat) {
+            row.classList.add('bg-dark-primary-container');
+          } else {
+            row.classList.remove('bg-dark-primary-container');
+          }
+        });
+
+        if (!activeCat) {
+          centerLabel.textContent = 'Total';
+          centerValue.textContent = '₹6.0K';
+          hint.textContent = 'Tap a slice to inspect';
+        } else {
+          hint.textContent = 'Tap again to reset';
+        }
+      }
+
+      slices.forEach(function (slice) {
+        slice.addEventListener('click', function () {
+          updateSelection(slice.getAttribute('data-cat'));
+        });
+      });
+
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          updateSelection(row.getAttribute('data-cat-row'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

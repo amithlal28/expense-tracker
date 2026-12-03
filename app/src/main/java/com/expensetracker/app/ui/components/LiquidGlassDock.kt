@@ -1,143 +1,104 @@
 package com.expensetracker.app.ui.components
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.expensetracker.app.ui.components.glass.GlowFab
+import com.expensetracker.app.ui.components.glass.bounceClick
+import com.expensetracker.app.ui.components.glass.glass
+import com.expensetracker.app.ui.theme.AppType
+import com.expensetracker.app.ui.theme.LocalGlass
+import com.expensetracker.app.ui.theme.LocalReduceMotion
 
+/**
+ * Floating bottom bar (design "Primary actions"): a glass pill with "Search" (icon + label),
+ * the central 52dp primary Add button and "Transactions" (icon + label). [searchActive]
+ * highlights Search (primary container) while Home is in search mode.
+ * Slides up once on first show (graphicsLayer only).
+ */
 @Composable
 fun LiquidGlassDock(
     onSearchClick: () -> Unit,
     onAddClick: () -> Unit,
     onTransactionsClick: () -> Unit,
-    isDarkTheme: Boolean = false
+    modifier: Modifier = Modifier,
+    searchActive: Boolean = false,
 ) {
-    val glassColor = if (isDarkTheme) Color(0xFF1E293B).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.85f)
-    val borderColor = if (isDarkTheme) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.05f)
-    val iconColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
-
-    Box(
-        modifier = Modifier
-            .padding(bottom = 24.dp)
-            .shadow(
-                elevation = 24.dp,
-                shape = RoundedCornerShape(36.dp),
-                spotColor = Color.Black.copy(alpha = 0.25f),
-                ambientColor = Color.Black.copy(alpha = 0.15f)
-            )
-            .height(68.dp)
-            .wrapContentWidth()
-            .clip(RoundedCornerShape(36.dp))
-            .background(glassColor)
-            .border(1.5.dp, borderColor, RoundedCornerShape(36.dp))
-            .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.Center
+    val g = LocalGlass.current
+    val reduce = LocalReduceMotion.current
+    val enter = remember { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        enter.animateTo(1f, tween(240, easing = FastOutSlowInEasing))
+    }
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier = modifier
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+            .widthIn(max = 350.dp)
+            .fillMaxWidth()
+            .graphicsLayer {
+                val p = enter.value
+                translationY = (1f - p) * 48.dp.toPx()
+                alpha = p
+            }
+            .glass(g, shape, elevated = true)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(40.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            DockButton(
-                icon = Icons.Rounded.Search,
-                label = "Search",
-                tint = iconColor,
-                onClick = onSearchClick
-            )
-            DockButton(
-                icon = Icons.Rounded.Add,
-                label = "Add",
-                tint = iconColor,
-                isGradientBackground = true,
-                isDarkTheme = isDarkTheme,
-                onClick = onAddClick
-            )
-            DockButton(
-                icon = Icons.AutoMirrored.Rounded.List,
-                label = "List",
-                tint = iconColor,
-                onClick = onTransactionsClick
-            )
-        }
+        DockButton(Icons.Rounded.Search, "Search", "Search expenses", searchActive, onSearchClick)
+        GlowFab(icon = Icons.Rounded.Add, contentDescription = "Add expense", onClick = onAddClick, size = 52.dp)
+        DockButton(Icons.AutoMirrored.Rounded.ReceiptLong, "Transactions", "All transactions", false, onTransactionsClick)
     }
 }
 
 @Composable
-private fun DockButton(
-    icon: ImageVector,
-    label: String,
-    tint: Color,
-    isGradientBackground: Boolean = false,
-    isDarkTheme: Boolean = false,
-    onClick: () -> Unit
-) {
-    var pressed by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.82f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "dock_btn_scale"
-    )
-    
-    Column(
+private fun DockButton(icon: ImageVector, label: String, description: String, active: Boolean, onClick: () -> Unit) {
+    val g = LocalGlass.current
+    val shape = RoundedCornerShape(50)
+    val bg by animateColorAsState(if (active) g.primaryContainer else Color.Transparent, tween(120), label = "dockBg")
+    val fg by animateColorAsState(if (active) g.textPrimary else g.textSecondary, tween(120), label = "dockFg")
+    Row(
         modifier = Modifier
-            .scale(scale)
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onPress = {
-                        pressed = true
-                        tryAwaitRelease()
-                        pressed = false
-                        onClick()
-                    }
-                )
-            },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .height(48.dp)
+            .clip(shape)
+            .background(bg)
+            .bounceClick(pressedScale = 0.94f, onClickLabel = description, onClick = onClick)
+            .semantics { selected = active }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .then(
-                    if (isGradientBackground) {
-                        val plusBgColor = if (isDarkTheme) Color(0xFF020617) else Color(0xFFCBD5E1)
-                        Modifier
-                            .clip(CircleShape)
-                            .background(plusBgColor)
-                    } else {
-                        Modifier
-                    }
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = tint
-            )
-        }
+        Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp))
+        Text(label, color = fg, style = AppType.labelLg, maxLines = 1)
     }
 }

@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Expense (Validation) — Expense Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4e42dcd0698ae624===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cat-savings': '#818CF8',
+        'cat-savings-tint': '#2E2B4F',
+        'cat-food': '#FBBF24',
+        'cat-food-tint': '#3B2D14',
+        'cat-games': '#2DD4BF',
+        'cat-games-tint': '#133532',
+        'cat-personal': '#C084FC',
+        'cat-personal-tint': '#35214D',
+        'cat-bills': '#60A5FA',
+        'cat-bills-tint': '#1B3154',
+        'cat-travel': '#38BDF8',
+        'cat-travel-tint': '#153247',
+        'cat-home': '#34D399',
+        'cat-home-tint': '#12382A',
+        'cat-petrol': '#FB923C',
+        'cat-petrol-tint': '#3D2412',
+        'light-background': '#F6F7F9',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-primary': '#1C1917',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E7E5E4',
+        'light-on-primary-container': '#1C1917',
+        'light-on-surface': '#1C1917',
+        'light-on-surface-muted': '#57534E',
+        'light-outline': '#D6D3D1',
+        'light-success': '#16A34A',
+        'light-success-text': '#15803D',
+        'light-on-success': '#272727',
+        'light-warning': '#D97706',
+        'light-on-warning': '#2A2A2A',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'dark-background': '#1C1917',
+        'dark-surface': '#4E4A46',
+        'dark-surface-subtle': '#292524',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#1C1917',
+        'dark-primary-container': '#57534E',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#E7E5E4',
+        'dark-outline': '#78716C',
+        'dark-success': '#4ADE80',
+        'dark-success-text': '#86EFAC',
+        'dark-on-success': '#052E16',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#451A03',
+        'dark-danger': '#FECACA',
+        'dark-on-danger': '#450A0A',
+      },
+      borderRadius: {
+        'badge': '12px',
+        'control': '14px',
+        'row': '16px',
+        'card': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'screen': '20px',
+        'section': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'section-label': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-original-css="ac44dacfd4789fc5===../../images/spatial_bg.jpg">
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .liquid-mesh {
+      background-color: #1C1917;
+      background-image: linear-gradient(rgba(18, 16, 15, 0.56), rgba(18, 16, 15, 0.64)), url('https://lh3.googleusercontent.com/aida/ALJJyrDZUzMgQGrjkDSzVXhjq8Pam7ZECvljZBr9N6nERHOBBlZJrH8e2YqtX7SW00n9_8j4soVk-VcYnXYQNr_R7olsoCWQseKh1z1sbjzr_EXANFpQ3Mxs6jVNOlxvETYabwqJ3gezmX_lNSRIPRYW0NKdZyNO4s_WIo1Xlu3MbTLfVt1shV7Gnf6aVBndtkxLXxVZWIZeNx9X-Qo8D8K0tS7dJbTeFAB-sfuBVLpPhmCGU9ztUJeJq8tboDjwo0hh1w');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .glass-surface {
+      background: linear-gradient(155deg, rgba(112, 106, 100, 0.56) 0%, rgba(74, 70, 66, 0.62) 100%) !important;
+      backdrop-filter: blur(40px) saturate(140%);
+      -webkit-backdrop-filter: blur(40px) saturate(140%);
+      border-color: rgba(255, 255, 255, 0.28) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40), 0 20px 44px rgba(0, 0, 0, 0.32);
+    }
+    .glass-pill {
+      background: linear-gradient(155deg, rgba(124, 118, 112, 0.64) 0%, rgba(84, 79, 75, 0.70) 100%) !important;
+      backdrop-filter: blur(44px) saturate(150%);
+      -webkit-backdrop-filter: blur(44px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.34) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 16px 36px rgba(0, 0, 0, 0.36);
+    }
+    .glass-subtle {
+      background: rgba(24, 22, 20, 0.38) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+    .glass-toggle-track {
+      background: rgba(255, 255, 255, 0.30) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.20);
+    }
+    .glass-toggle-thumb {
+      background: #FFFFFF !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto liquid-mesh relative flex flex-col justify-end">
+    <!-- Dimmed Background Home Header -->
+    <div aria-hidden="true" class="absolute inset-x-0 top-0 pointer-events-none select-none">
+      <div class="flex items-center justify-between px-screen pt-md pb-sm text-dark-on-surface">
+        <span class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-xs">
+          <span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[16px]">wifi</span>
+          <span class="material-symbols-outlined text-[16px]">battery_full</span>
+        </div>
+      </div>
+      <header class="flex items-center justify-between px-screen pt-sm pb-lg">
+        <div class="flex items-center gap-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBr_jIHbOKyjn9uH1TJ3wywuuzGQnAJRZO_BradFpabHAurKzggiFoRuE5c9qme_5lSbFlc5OKp7uTOMYdItNMgMWorVsA6Biv-4aO3g_N_pgsxt4xUA1na5U3xbi_m4tUBgU7gKwGT5NVgoqSo6Dip560PnbiYcKeZyia_-MKxi4vN2XLcIG78cVD3FwDBr5YziWAME2Iev8-xob9eDLuszBar18RUn02TVSNIk5Lved7KciD8IRN-k-CGpbXeD20" alt class="w-[44px] h-[44px] rounded-full object-cover border border-dark-outline" data-stitch-original-src="1ca46ce0639cbf26===../../images/avatar_alex.jpg">
+          <div>
+            <span class="font-caption text-caption text-dark-on-surface block">Good evening,</span>
+            <span class="font-title text-title-lg text-dark-on-surface">Alex</span>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- Scrim -->
+    <div class="fixed inset-0 max-w-[390px] mx-auto liquid-mesh/70 backdrop-blur-sm z-20" aria-hidden="true"></div>
+
+    <!-- Bottom Sheet (Validation Errors) -->
+    <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="relative z-30 mt-[88px] bg-dark-surface glass-surface rounded-t-sheet border-t border-dark-outline flex flex-col">
+      <div class="pt-md pb-xs flex justify-center" aria-hidden="true">
+        <span class="w-[36px] h-xs rounded-full bg-dark-outline"></span>
+      </div>
+
+      <header class="flex items-center justify-between px-screen pb-md">
+        <h1 id="sheet-title" data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">New expense</h1>
+        <button type="button" aria-label="Close" class="inline-flex items-center justify-center w-[44px] h-[44px] -mr-sm rounded-full hover:bg-dark-surface-subtle glass-subtle text-dark-on-surface">
+          <span class="material-symbols-outlined text-[24px]">close</span>
+        </button>
+      </header>
+
+      <form class="px-screen flex flex-col gap-lg pb-screen" novalidate>
+        <!-- Amount Input with Error -->
+        <div class="flex flex-col items-center justify-center gap-xs py-md border-b border-dark-outline">
+          <label for="expense-amount" class="sr-only">Amount in rupees</label>
+          <div class="inline-flex items-baseline justify-center gap-xs px-lg py-xs rounded-control border-2 border-dark-danger bg-dark-surface">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-danger">₹</span>
+            <input id="expense-amount" type="text" inputmode="decimal" value="0" aria-invalid="true" aria-describedby="err-amount" class="w-[100px] text-center bg-transparent border-0 p-0 font-display text-display-lg text-dark-on-surface tabular-nums focus:ring-0">
+          </div>
+          <p id="err-amount" data-design-text-token="caption" class="font-caption text-caption text-dark-danger">Enter an amount</p>
+        </div>
+
+        <!-- Name Field with Error -->
+        <div class="flex flex-col gap-xs">
+          <label for="expense-name" data-design-text-token="section-label" class="font-label text-section-label text-dark-on-surface-muted">Name</label>
+          <input id="expense-name" type="text" placeholder="e.g. Lunch at Asado Cafe" aria-invalid="true" aria-describedby="err-name" class="w-full h-[48px] px-lg rounded-control bg-dark-background border border-dark-danger font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-muted focus:border-dark-danger focus:ring-1 focus:ring-dark-danger">
+          <p id="err-name" data-design-text-token="caption" class="font-caption text-caption text-dark-danger">Name is required</p>
+        </div>
+
+        <!-- Category Chips with Error -->
+        <div class="flex flex-col gap-sm">
+          <span data-design-text-token="section-label" class="font-label text-section-label text-dark-on-surface-muted">Category</span>
+          <div class="flex flex-wrap gap-sm" role="radiogroup" aria-label="Expense category" aria-describedby="err-cat">
+            <button type="button" role="radio" aria-checked="false" class="inline-flex items-center gap-xs h-[36px] px-md rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">🍕 Food</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="inline-flex items-center gap-xs h-[36px] px-md rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">💰 Savings</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="inline-flex items-center gap-xs h-[36px] px-md rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">🎮 Games</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="inline-flex items-center gap-xs h-[36px] px-md rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">🧑 Personal</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="inline-flex items-center gap-xs h-[36px] px-md rounded-full bg-dark-surface glass-surface border border-dark-outline text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">🧾 Bills &amp; Subs</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-xs h-[36px] px-md rounded-full border border-dashed border-dark-outline text-dark-primary font-label text-label-md">
+              <span data-design-text-token="label-md">+ New category</span>
+            </button>
+          </div>
+          <p id="err-cat" data-design-text-token="caption" class="font-caption text-caption text-dark-danger">Pick a category</p>
+        </div>
+
+        <!-- Date Row -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="section-label" class="font-label text-section-label text-dark-on-surface-muted">Date</span>
+          <button type="button" class="w-full h-[48px] px-lg rounded-control bg-dark-background border border-dark-outline flex items-center justify-between text-dark-on-surface">
+            <span class="inline-flex items-center gap-md">
+              <span class="material-symbols-outlined text-[20px] text-dark-on-surface-muted" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md tabular-nums">03 Dec 2026</span>
+            </span>
+            <span class="material-symbols-outlined text-[20px] text-dark-on-surface-muted" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- Optional Note Field -->
+        <div class="flex flex-col gap-xs">
+          <label for="expense-note" data-design-text-token="section-label" class="font-label text-section-label text-dark-on-surface-muted">Note (optional)</label>
+          <textarea id="expense-note" rows="2" placeholder="Add a note, merchant or payment app" class="w-full px-lg py-md rounded-control bg-dark-background border border-dark-outline font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-muted resize-none"></textarea>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-[52px] rounded-control bg-dark-primary text-dark-on-primary font-label text-label-lg">
+          <span data-design-text-token="label-lg">Save expense</span>
+        </button>
+      </form>
+    </section>
+  </div>
+
+
+</body></html>

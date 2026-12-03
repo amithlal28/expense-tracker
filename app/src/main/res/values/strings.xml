@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Expense Tracker</string>
+    <string name="widget_summary_label">Spending this month</string>
+    <string name="widget_summary_description">This month\'s total, top categories and a quick add button</string>
+    <string name="widget_quick_add_label">Quick add</string>
+    <string name="widget_quick_add_description">Add an expense in one tap, straight into your top categories</string>
+    <string name="shortcut_add_short">Add expense</string>
+    <string name="shortcut_add_long">Add a new expense</string>
 </resources>

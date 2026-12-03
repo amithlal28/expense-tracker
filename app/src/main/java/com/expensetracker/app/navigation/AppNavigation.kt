@@ -1,9 +1,12 @@
 package com.expensetracker.app.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -20,32 +23,46 @@ fun AppNavigation(
     val navController = rememberNavController()
     val startDestination: Any = if (authRepository.isSignedIn) DashboardRoute else AuthRoute
 
+    // Widget / shortcut "Add expense": bring the user back to Home, which opens the add sheet.
+    val quickAdd = com.expensetracker.app.widget.QuickLaunch.pending
+    androidx.compose.runtime.LaunchedEffect(quickAdd) {
+        if (quickAdd != null && authRepository.isSignedIn) {
+            navController.popBackStack(DashboardRoute, inclusive = false)
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
+        // Premium, light-weight transitions: a short parallax slide + fade + subtle scale.
+        // Screens are transparent over the shared animated background, so only content moves.
         enterTransition = {
-            fadeIn(animationSpec = tween(300)) + slideIntoContainer(
+            fadeIn(tween(320, delayMillis = 60)) + slideIntoContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(300)
-            )
+                animationSpec = tween(380, easing = EaseOutCubic),
+                initialOffset = { it / 4 }
+            ) + scaleIn(tween(380, easing = EaseOutCubic), initialScale = 0.97f)
         },
         exitTransition = {
-            fadeOut(animationSpec = tween(300)) + slideOutOfContainer(
+            fadeOut(tween(200)) + slideOutOfContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(300)
+                animationSpec = tween(380, easing = EaseOutCubic),
+                targetOffset = { it / 10 }
             )
         },
         popEnterTransition = {
-            fadeIn(animationSpec = tween(300)) + slideIntoContainer(
+            fadeIn(tween(320, delayMillis = 60)) + slideIntoContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(300)
+                animationSpec = tween(380, easing = EaseOutCubic),
+                initialOffset = { it / 10 }
             )
         },
         popExitTransition = {
-            fadeOut(animationSpec = tween(300)) + slideOutOfContainer(
+            fadeOut(tween(200)) + slideOutOfContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(300)
-            )
+                animationSpec = tween(380, easing = EaseOutCubic),
+                targetOffset = { it / 4 }
+            ) + scaleOut(tween(380, easing = EaseOutCubic), targetScale = 0.97f)
         }
     ) {
         composable<AuthRoute> {
@@ -92,6 +109,9 @@ fun AppNavigation(
             com.expensetracker.app.ui.transactions.TransactionsScreen(
                 onNavigateBack = {
                     navController.popBackStack()
+                },
+                onManageCategories = {
+                    navController.navigate(CategoryManagerRoute)
                 }
             )
         }

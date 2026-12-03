@@ -2,73 +2,83 @@ package com.expensetracker.app.ui.dashboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.expensetracker.app.data.model.Expense
 import com.expensetracker.app.data.model.ExpenseCategory
-import com.expensetracker.app.ui.theme.AccentPrimary
+import com.expensetracker.app.ui.components.glass.GlassDims
+import com.expensetracker.app.ui.theme.AppType
+import com.expensetracker.app.ui.theme.GlassColors
+import com.expensetracker.app.ui.theme.LocalGlass
+
+/*
+ * Compact data table (design "Compact Data Table Card"): one glass card made of lazy rows. The
+ * header closes the top corners (its border's bottom edge is the header rule), body rows carry
+ * the card's side edges and a hairline divider, and the last row closes the bottom corners.
+ * A flat fill (mid-point of the glass gradient) keeps the segments seamless.
+ */
+
+private val TableTop = RoundedCornerShape(topStart = GlassDims.CardRadius, topEnd = GlassDims.CardRadius)
+private val TableBottom = RoundedCornerShape(bottomStart = GlassDims.CardRadius, bottomEnd = GlassDims.CardRadius)
+
+private const val W_DATE = 0.20f
+private const val W_ITEM = 0.42f
+private const val W_CAT = 0.16f
+private const val W_AMOUNT = 0.22f
+
+private fun GlassColors.tableFill() = lerp(glassTop, glassBottom, 0.5f)
 
 @Composable
 fun TableViewHeader(modifier: Modifier = Modifier) {
-    Column(
+    val g = LocalGlass.current
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .clip(TableTop)
+            .background(g.tableFill())
+            .border(1.dp, g.borderBrush, TableTop)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Date",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(0.25f)
-            )
-            Text(
-                text = "Item",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(0.40f)
-            )
-            Text(
-                text = "Category",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(0.15f),
-                textAlign = TextAlign.Center
-            )
-            Text(
-                text = "Amount",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(0.20f),
-                textAlign = TextAlign.End
-            )
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HeaderCell("Date", Modifier.weight(W_DATE).padding(start = 16.dp, end = 8.dp))
+        HeaderCell("Item", Modifier.weight(W_ITEM).padding(horizontal = 8.dp))
+        HeaderCell("Category", Modifier.weight(W_CAT).padding(horizontal = 4.dp), TextAlign.Center)
+        HeaderCell("Amount", Modifier.weight(W_AMOUNT).padding(start = 8.dp, end = 16.dp), TextAlign.End)
     }
+}
+
+@Composable
+private fun HeaderCell(text: String, modifier: Modifier, align: TextAlign = TextAlign.Start) {
+    Text(
+        text,
+        color = LocalGlass.current.textSecondary,
+        style = AppType.sectionLabel,
+        textAlign = align,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Visible,
+        modifier = modifier
+    )
 }
 
 @Composable
@@ -76,75 +86,78 @@ fun TableViewRow(
     expense: Expense,
     categories: List<ExpenseCategory>,
     isLast: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currencySymbol: String = "₹",
 ) {
-    val category = categories.find { it.id == expense.categoryId } ?: ExpenseCategory(displayName = "Unknown")
-    val categoryColor = try {
-        Color(android.graphics.Color.parseColor(category.colorHex))
-    } catch (e: Exception) {
-        AccentPrimary
+    val g = LocalGlass.current
+    val category = remember(expense.categoryId, categories) {
+        categories.find { it.id == expense.categoryId } ?: ExpenseCategory(displayName = "Unknown", emoji = "💰")
     }
-
-    val shape = if (isLast) RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp) else RoundedCornerShape(0.dp)
-    
-    Column(
+    val date = remember(expense.date) {
+        java.text.SimpleDateFormat("dd MMM", java.util.Locale.getDefault()).format(expense.date.toDate())
+    }
+    val edge = g.borderBottom
+    val divider = g.divider
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = shape
+            .then(
+                if (isLast) Modifier
+                    .clip(TableBottom)
+                    .background(g.tableFill())
+                    .drawBehind {
+                        // Rounded outline without its top edge (the row above draws the divider).
+                        val w = 1.dp.toPx()
+                        clipRect(top = w) {
+                            drawOutline(TableBottom.createOutline(size, layoutDirection, this), edge, style = Stroke(w * 2))
+                        }
+                    }
+                else Modifier
+                    .background(g.tableFill())
+                    .drawBehind {
+                        val w = 1.dp.toPx()
+                        // Card side edges + the row divider.
+                        drawRect(edge, topLeft = Offset.Zero, size = androidx.compose.ui.geometry.Size(w, size.height))
+                        drawRect(edge, topLeft = Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height))
+                        drawRect(divider, topLeft = Offset(w, size.height - w), size = androidx.compose.ui.geometry.Size(size.width - 2 * w, w))
+                    }
             )
+            .semantics(mergeDescendants = true) {}
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        Text(
+            date,
+            color = g.textSecondary,
+            style = AppType.caption,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.weight(W_DATE).padding(start = 16.dp, end = 8.dp)
+        )
+        Text(
+            expense.expenseName,
+            color = g.textPrimary,
+            style = AppType.labelMd,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(W_ITEM).padding(horizontal = 8.dp)
+        )
+        Text(
+            category.emoji,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Date
-            val sdf = java.text.SimpleDateFormat("dd MMM", java.util.Locale.getDefault())
-            Text(
-                text = sdf.format(expense.date.toDate()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(0.25f)
-            )
-
-            // Name
-            Text(
-                text = expense.expenseName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(0.40f).padding(end = 8.dp)
-            )
-
-            // Category Emoji
-            Text(
-                text = category.emoji,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(0.15f),
-                textAlign = TextAlign.Center
-            )
-
-            // Amount
-            Text(
-                text = DashboardViewModel.formatAmount(expense.amount),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(0.20f),
-                textAlign = TextAlign.End
-            )
-        }
-        
-        if (!isLast) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        }
+                .weight(W_CAT)
+                .padding(horizontal = 4.dp)
+                .semantics { contentDescription = category.displayName }
+        )
+        Text(
+            DashboardViewModel.formatAmount(expense.amount, currencySymbol),
+            color = g.textPrimary,
+            style = AppType.labelMd,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier.weight(W_AMOUNT).padding(start = 8.dp, end = 16.dp)
+        )
     }
 }
