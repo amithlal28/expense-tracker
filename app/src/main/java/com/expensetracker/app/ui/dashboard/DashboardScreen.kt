@@ -265,8 +265,11 @@ fun DashboardScreen(
                     )
                 } else {
                     LazyColumn(
+                        // Starts below the status bar (and clips there), so scrolled content never
+                        // runs under the system icons — no scrim/shadow needed over the backdrop.
                         modifier = Modifier
                             .fillMaxSize()
+                            .statusBarsPadding()
                             .then(if (isSearch) Modifier.imePadding() else Modifier),
                         contentPadding = PaddingValues(bottom = GlassDims.DockClearance + navBottom),
                         verticalArrangement = Arrangement.Top
@@ -278,7 +281,6 @@ fun DashboardScreen(
                                 userPhotoUrl = uiState.userPhotoUrl,
                                 onOpenSettings = onNavigateToSettings,
                                 modifier = Modifier
-                                    .statusBarsPadding()
                                     .staggerIn(0, reveal)
                             )
                         }
@@ -536,10 +538,6 @@ fun DashboardScreen(
                     )
                 }
             }
-
-            // ── Status-bar scrim: Home has no top bar, so content scrolling up fades out under
-            // the status bar instead of colliding with the system icons. Full-bleed width. ──
-            StatusBarScrim(Modifier.align(Alignment.TopCenter))
         }
     }
 
@@ -613,30 +611,6 @@ fun DashboardScreen(
             },
             initialStart = if (uiState.selectedFilter == ExpenseFilter.CUSTOM_PERIOD) uiState.customStartDate else null,
             initialEnd = if (uiState.selectedFilter == ExpenseFilter.CUSTOM_PERIOD) uiState.customEndDate else null
-        )
-    }
-}
-
-// ═══════════════════════════════════════════════════════════
-// Status-bar scrim
-// ═══════════════════════════════════════════════════════════
-
-@Composable
-private fun StatusBarScrim(modifier: Modifier = Modifier) {
-    val g = LocalGlass.current
-    val solid = g.base.copy(alpha = 0.92f)
-    Column(modifier.fillMaxWidth()) {
-        Spacer(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(solid)
-        )
-        Spacer(
-            Modifier
-                .fillMaxWidth()
-                .height(14.dp)
-                .background(Brush.verticalGradient(listOf(solid, solid.copy(alpha = 0f))))
         )
     }
 }

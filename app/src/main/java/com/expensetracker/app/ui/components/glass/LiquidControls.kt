@@ -103,7 +103,6 @@ fun <T> LiquidSegmentedControl(
                     .graphicsLayer { alpha = visible.value }
                     // Raised glass pill inside the recessed well (design: selected tab =
                     // glass-surface + shadow-sm). Selected content should use g.textPrimary.
-                    .shadow(2.dp, shape, clip = false, ambientColor = g.shadow, spotColor = g.shadow)
                     .clip(shape)
                     .background(g.selectedFill)
                     .border(1.dp, g.softBorder, shape)

@@ -426,6 +426,9 @@ private fun PeriodFilterChip(
             onDismissRequest = { onOpenChange(false) },
             shape = RoundedCornerShape(GlassDims.CardRadius),
             containerColor = g.dialog,
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp,
+            border = androidx.compose.foundation.BorderStroke(1.dp, g.softBorder),
             offset = DpOffset(0.dp, 6.dp)
         ) {
             options.forEachIndexed { i, (text, filter) ->

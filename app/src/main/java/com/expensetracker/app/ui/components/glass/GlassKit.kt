@@ -1,6 +1,7 @@
 package com.expensetracker.app.ui.components.glass
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -27,7 +28,6 @@ import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -121,15 +121,31 @@ fun GlassSnackbarHost(
             .padding(bottom = bottomOffset)
             .widthIn(max = GlassDims.MaxFormWidth)
     ) { data ->
-        Snackbar(
-            snackbarData = data,
-            modifier = Modifier.padding(horizontal = GlassDims.Gutter),
-            shape = RoundedCornerShape(GlassDims.FieldRadius),
-            containerColor = g.dialog,
-            contentColor = g.textPrimary,
-            actionColor = g.accentText,
-            dismissActionContentColor = g.textSecondary
-        )
+        // Flat snackbar (Material's has a built-in drop shadow): opaque fill + hairline border.
+        val shape = RoundedCornerShape(GlassDims.FieldRadius)
+        Row(
+            modifier = Modifier
+                .padding(horizontal = GlassDims.Gutter)
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(shape)
+                .background(g.dialog)
+                .border(1.dp, g.softBorder, shape)
+                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                data.visuals.message,
+                color = g.textPrimary,
+                style = com.expensetracker.app.ui.theme.AppType.body,
+                modifier = Modifier.weight(1f).padding(vertical = 6.dp)
+            )
+            data.visuals.actionLabel?.let { label ->
+                TextButton(onClick = { data.performAction() }) {
+                    Text(label, color = g.textPrimary, style = com.expensetracker.app.ui.theme.AppType.labelLg)
+                }
+            }
+        }
     }
 }
 
